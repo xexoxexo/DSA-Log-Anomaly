@@ -1,10 +1,22 @@
 # 🛡️ Real-Time Log & Anomaly Detector CLI
 
-![CI Status](https://github.com<USERNAME>/log-anomaly-detector/actions/workflows/ci.yml/badge.svg)
-![Python Version](https://shields.io)
-![Dependencies](https://shields.io)
-![Code Style](https://shields.io)
-![Security](https://shields.io)
+<p align="left">
+  <a href="https://github.com/features/actions">
+    <img src="https://img.shields.io/badge/CI-GitHub%20Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white" alt="CI" />
+  </a>
+  <a href="https://www.python.org/">
+    <img src="https://img.shields.io/badge/python-3.11%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python" />
+  </a>
+  <a href="https://docs.github.com/code-security/dependabot">
+    <img src="https://img.shields.io/badge/dependencies-dependabot-025E8C?style=flat-square&logo=dependabot&logoColor=white" alt="Dependencies" />
+  </a>
+  <a href="https://docs.astral.sh/ruff/">
+    <img src="https://img.shields.io/badge/style-ruff-261230?style=flat-square&logo=ruff&logoColor=white" alt="Code Style" />
+  </a>
+  <a href="https://bandit.readthedocs.io/">
+    <img src="https://img.shields.io/badge/security-bandit%20%7C%20detect--secrets-0F766E?style=flat-square&logo=shields&logoColor=white" alt="Security" />
+  </a>
+</p>
 
 Alat baris perintah (*Command Line Interface*) berkinerja tinggi berbasis Python murni untuk mendeteksi serangan siber, pemindaian *endpoint* berbahaya, dan lonjakan *brute-force* dari jutaan baris *log* web server (Nginx/Apache) secara *real-time* maupun *batch*.
 
