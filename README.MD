@@ -22,24 +22,47 @@ Alat baris perintah (*Command Line Interface*) berkinerja tinggi berbasis Python
 
 Proyek ini dibangun tanpa pustaka struktur data pihak ketiga (*zero external runtime dependencies*) untuk mendemonstrasikan penerapan **Data Structures & Algorithms (DSA)** skala produksi yang hemat memori dan berlatensi rendah.
 
----
 
 ## 🏗️ Arsitektur Sistem
 
+```mermaid
 flowchart TD
-    A["Access Log Stream"] --> B["Python Generator (yield)<br/><i>Catatan: O(1) Memory Footprint</i>"]
-    B --> C["Compiled Regex Parser"]
-    C -->|Invalid / Unmatched| D["Skip / Drop Log"]
-    C -->|Parsed Log Record| E["SignatureTrie<br/>Prefix Tree · O(L) lookup<br/>Deteksi URL Berbahaya"]
-    C -->|Parsed Log Record| F["SlidingWindowDetector<br/>HashMap + Deque · O(1) amortized<br/>Deteksi Brute-Force / Rate"]
-    C -->|Parsed Log Record| G["TopKTracker<br/>Min-Heap · O(log K)/event, O(N log K) total<br/>Pelacak Top-K IP"]
-    E -->|Match| H["Alert Dispatcher"]
-    F -->|Threshold Exceeded| H
-    G -.->|Periodic Snapshot| I["CLI Dashboard / Summary"]
-    H --> J["Real-Time CLI Alerts"]
+    %% Styling Nodes
+    classDef source fill:#1e293b,stroke:#38bdf8,stroke-width:2px,color:#f8fafc
+    classDef process fill:#0f172a,stroke:#818cf8,stroke-width:2px,color:#f8fafc
+    classDef dsa fill:#1e1b4b,stroke:#c084fc,stroke-width:2px,color:#f8fafc
+    classDef alert fill:#450a0a,stroke:#f87171,stroke-width:2px,color:#fef2f2
+    classDef note fill:#064e3b,stroke:#34d399,stroke-width:1px,stroke-dasharray: 4 4,color:#ecfdf5
 
+    %% Input & Streaming Layer
+    A(["📄 Access Log Stream<br/>(Nginx / Apache / Reverse Proxy)"]):::source
+    B["⚙️ Python Generator (yield)"]:::process
+    M["💾 O(1) Memory Footprint"]:::note
+    C["🔍 Compiled Regex & IPv4/IPv6 Parser"]:::process
 
----
+    A --> B
+    B -.-> M
+    B --> C
+
+    %% Core DSA Engine
+    subgraph Engine ["⚡ Core Anomaly Detection Engine"]
+        direction TB
+        D["🌲 SignatureTrie<br/>Prefix Tree — O(L)<br/>Deteksi URL Berbahaya"]:::dsa
+        E["⏱️ SlidingWindowDetector<br/>HashMap + Deque — O(1)<br/>Deteksi Brute-Force & Rate Abuse"]:::dsa
+        F["📊 TopKTracker<br/>Min-Heap — O(N log K)<br/>Pelacak Top-K IP Penyerang"]:::dsa
+    end
+
+    C --> D
+    C --> E
+    C --> F
+
+    %% Output Layer
+    G(["🚨 Real-Time CLI Alerts & Summary Report"]):::alert
+
+    D --> G
+    E --> G
+    F --> G
+```
 
 ## ⚡ Analisis Kompleksitas Algoritma (Big-O)
 
