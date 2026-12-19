@@ -26,24 +26,21 @@ Proyek ini dibangun tanpa pustaka struktur data pihak ketiga (*zero external run
 
 ## 🏗️ Arsitektur Sistem
 
-```text
-  [ Access Log Stream ] ──▶ Python Generator (yield) ──▶ O(1) Memory Footprint
+[ Access Log Stream ] ──▶ Python Generator (yield) ──▶ O(1) Memory Footprint
            │
            ▼
    Compiled Regex Parser
            │
-           ├─────────────────────────────┬─────────────────────────────┐
-           ▼                             ▼                             ▼
-  [ SignatureTrie ]           [ SlidingWindowDetector ]       [ TopKTracker ]
-  Prefix Tree O(L)              HashMap + Deque O(1)          Min-Heap O(N log K)
-  (Deteksi URL Berbahaya)       (Deteksi Brute-Force/Rate)    (Pelacak Top-K IP)
-           │                             │                             │
-           └─────────────────────────────┴─────────────────────────────┘
-                                         │
-                                         ▼
-                             [ Real-Time CLI Alerts ]
-```
-
+       ┌───┴───────────────────────────┬───────────────────────────┐
+       ▼                               ▼                           ▼
+[ SignatureTrie ]             [ SlidingWindowDetector ]     [ TopKTracker ]
+Prefix Tree O(L)              HashMap + Deque O(1)*         Min-Heap O(log K)*
+(Deteksi URL Berbahaya)       (Deteksi Brute-Force/Rate)    (Pelacak Top-K IP)
+       │                               │                           │
+       └───────────────────────────────┼───────────────────────────┘
+                                       │
+                                       ▼
+                           [ Real-Time CLI Alerts ]
 ---
 
 ## ⚡ Analisis Kompleksitas Algoritma (Big-O)
