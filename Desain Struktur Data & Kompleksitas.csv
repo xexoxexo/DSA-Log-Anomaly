@@ -1,0 +1,5 @@
+Komponen	Struktur Data	Kompleksitas Waktu	Fungsi dalam Sistem
+Signature Matcher	Trie (Prefix Tree)	O(L) per pencarian (L = panjang URL)	Mencocokkan endpoint atau payload berbahaya tanpa harus melakukan looping ribuan aturan satu per satu.
+Brute-Force Detector	Hash Map + Deque	O(1) amortized per event	Menyimpan timestamp permintaan tiap IP dalam jendela waktu (misal 60 detik). Menghapus timestamp kedaluwarsa dari kiri antrean.
+Top-K Attacker Tracker	Min-Heap (heapq)	\(O(N \log K)\) (K = jumlah top IP)	Menjaga daftar K IP paling aktif menyerang tanpa harus mengurutkan (sorting) seluruh data IP yang masuk (\(O(N \log N)\)).
+Log Stream Reader	Python Generator (yield)	O(1) Space Complexity	Membaca file log berukuran puluhan gigabita baris demi baris sehingga pemakaian RAM tetap stabil di bawah 50 MB.

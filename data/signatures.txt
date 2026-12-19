@@ -1,0 +1,9 @@
+/.env|Exposed Environment File
+/.git|Exposed Git Repository
+/wp-admin|WordPress Admin Scan
+/wp-login.php|WordPress Brute Force Target
+/phpmyadmin|Database Panel Scan
+/etc/passwd|Local File Inclusion (LFI)
+/cgi-bin/|CGI Exploitation Probe
+/actuator/env|Spring Boot Actuator Leak
+/api/v1/debug|Debug Endpoint Probe
