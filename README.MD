@@ -26,21 +26,19 @@ Proyek ini dibangun tanpa pustaka struktur data pihak ketiga (*zero external run
 
 ## 🏗️ Arsitektur Sistem
 
-[ Access Log Stream ] ──▶ Python Generator (yield) ──▶ O(1) Memory Footprint
-           │
-           ▼
-   Compiled Regex Parser
-           │
-       ┌───┴───────────────────────────┬───────────────────────────┐
-       ▼                               ▼                           ▼
-[ SignatureTrie ]             [ SlidingWindowDetector ]     [ TopKTracker ]
-Prefix Tree O(L)              HashMap + Deque O(1)*         Min-Heap O(log K)*
-(Deteksi URL Berbahaya)       (Deteksi Brute-Force/Rate)    (Pelacak Top-K IP)
-       │                               │                           │
-       └───────────────────────────────┼───────────────────────────┘
-                                       │
-                                       ▼
-                           [ Real-Time CLI Alerts ]
+flowchart TD
+    A["Access Log Stream"] --> B["Python Generator (yield)<br/><i>Catatan: O(1) Memory Footprint</i>"]
+    B --> C["Compiled Regex Parser"]
+    C -->|Invalid / Unmatched| D["Skip / Drop Log"]
+    C -->|Parsed Log Record| E["SignatureTrie<br/>Prefix Tree · O(L) lookup<br/>Deteksi URL Berbahaya"]
+    C -->|Parsed Log Record| F["SlidingWindowDetector<br/>HashMap + Deque · O(1) amortized<br/>Deteksi Brute-Force / Rate"]
+    C -->|Parsed Log Record| G["TopKTracker<br/>Min-Heap · O(log K)/event, O(N log K) total<br/>Pelacak Top-K IP"]
+    E -->|Match| H["Alert Dispatcher"]
+    F -->|Threshold Exceeded| H
+    G -.->|Periodic Snapshot| I["CLI Dashboard / Summary"]
+    H --> J["Real-Time CLI Alerts"]
+
+
 ---
 
 ## ⚡ Analisis Kompleksitas Algoritma (Big-O)
