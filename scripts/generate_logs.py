@@ -3,7 +3,13 @@ import random
 from datetime import datetime, timedelta, timezone
 
 NORMAL_PATHS = ["/", "/home", "/products", "/about", "/api/v1/items", "/assets/app.js", "/login"]
-ATTACK_PATHS = ["/.env", "/.git/config", "/wp-admin/install.php", "/etc/passwd", "/phpmyadmin/index.php"]
+ATTACK_PATHS = [
+    "/.env",
+    "/.git/config",
+    "/wp-admin/install.php",
+    "/etc/passwd",
+    "/phpmyadmin/index.php",
+]
 NORMAL_IPS = [f"192.168.1.{i}" for i in range(10, 150)]
 ATTACKER_IPS = ["45.33.32.156", "185.220.101.4", "103.41.124.22", "91.132.147.88"]
 

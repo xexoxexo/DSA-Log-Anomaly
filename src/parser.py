@@ -1,12 +1,12 @@
 import re
 import time
+from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Iterator, Optional, TextIO
 
 # Format standar Nginx / Apache Combined Log
 LOG_PATTERN = re.compile(
-    r'(?P<ip>\d+\.\d+\.\d+\.\d+)\s+-\s+-\s+\[(?P<timestamp>[^\]]+)\]\s+'
+    r"(?P<ip>\d+\.\d+\.\d+\.\d+)\s+-\s+-\s+\[(?P<timestamp>[^\]]+)\]\s+"
     r'"(?P<method>[A-Z]+)\s+(?P<path>[^\s]+)\s+[^"]+"\s+(?P<status>\d{3})\s+(?P<size>\d+)'
 )
 
@@ -23,7 +23,7 @@ class LogEntry:
     status: int
 
 
-def parse_line(line: str) -> Optional[LogEntry]:
+def parse_line(line: str) -> LogEntry | None:
     match = LOG_PATTERN.match(line.strip())
     if not match:
         return None
@@ -46,7 +46,7 @@ def parse_line(line: str) -> Optional[LogEntry]:
 
 
 def stream_log_file(filepath: str) -> Iterator[LogEntry]:
-    with open(filepath, "r", encoding="utf-8", errors="ignore") as f:
+    with open(filepath, encoding="utf-8", errors="ignore") as f:
         for line in f:
             entry = parse_line(line)
             if entry:
@@ -55,7 +55,7 @@ def stream_log_file(filepath: str) -> Iterator[LogEntry]:
 
 def tail_log_file(filepath: str, poll_interval: float = 0.2) -> Iterator[LogEntry]:
     """Memantau baris baru secara real-time (mirip tail -f)."""
-    with open(filepath, "r", encoding="utf-8", errors="ignore") as f:
+    with open(filepath, encoding="utf-8", errors="ignore") as f:
         f.seek(0, 2)  # Lompat ke akhir file
         while True:
             line = f.readline()

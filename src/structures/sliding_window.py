@@ -1,5 +1,4 @@
 from collections import deque
-from typing import Deque, Dict
 
 
 class SlidingWindowDetector:
@@ -12,7 +11,7 @@ class SlidingWindowDetector:
     def __init__(self, window_seconds: int = 60, threshold: int = 15) -> None:
         self.window_seconds = window_seconds
         self.threshold = threshold
-        self.ip_windows: Dict[str, Deque[float]] = {}
+        self.ip_windows: dict[str, deque[float]] = {}
 
     def record_event(self, ip: str, timestamp: float) -> bool:
         if ip not in self.ip_windows:

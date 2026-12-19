@@ -1,5 +1,4 @@
 from dataclasses import dataclass
-from typing import List, Optional
 
 from src.parser import LogEntry
 from src.structures.sliding_window import SlidingWindowDetector
@@ -33,7 +32,7 @@ class AnomalyEngine:
         self._load_signatures(signature_file)
 
     def _load_signatures(self, filepath: str) -> None:
-        with open(filepath, "r", encoding="utf-8") as f:
+        with open(filepath, encoding="utf-8") as f:
             for line in f:
                 clean = line.strip()
                 if not clean or clean.startswith("#"):
@@ -42,12 +41,12 @@ class AnomalyEngine:
                     pattern, category = clean.split("|", 1)
                     self.trie.insert(pattern.strip(), category.strip())
 
-    def process_entry(self, entry: LogEntry) -> List[Alert]:
+    def process_entry(self, entry: LogEntry) -> list[Alert]:
         self.total_processed += 1
-        alerts: List[Alert] = []
+        alerts: list[Alert] = []
 
         # 1. Cek kecocokan URL berbahaya dengan Trie O(L)
-        matched_category: Optional[str] = self.trie.match_prefix(entry.path)
+        matched_category: str | None = self.trie.match_prefix(entry.path)
         if matched_category:
             alerts.append(
                 Alert(
@@ -67,7 +66,11 @@ class AnomalyEngine:
                         timestamp_str=entry.raw_time,
                         ip=entry.ip,
                         alert_type="RATE_ANOMALY",
-                        detail=f"Status {entry.status} melewati batas ({self.window_detector.threshold} req/{self.window_detector.window_seconds}s)",
+                        detail=(
+                            f"Status {entry.status} melewati batas "
+                            f"({self.window_detector.threshold} req/"
+                            f"{self.window_detector.window_seconds}s)"
+                        ),
                     )
                 )
 

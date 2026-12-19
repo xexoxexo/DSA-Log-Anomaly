@@ -1,5 +1,4 @@
 import argparse
-import sys
 import time
 import tracemalloc
 
@@ -23,10 +22,7 @@ def run_scan(args: argparse.Namespace) -> None:
         alerts = engine.process_entry(entry)
         for alert in alerts:
             if shown_alerts < args.max_print:
-                print(
-                    f"[ALERT] {alert.timestamp_str} | IP: {alert.ip:<15} | "
-                    f"{alert.alert_type:<15} | {alert.detail}"
-                )
+                print(f"[ALERT] {alert.timestamp_str} | IP: {alert.ip:<15} | {alert.alert_type:<15} | {alert.detail}")
                 shown_alerts += 1
 
     if engine.total_alerts > args.max_print:
@@ -70,17 +66,14 @@ def run_watch(args: argparse.Namespace) -> None:
             alerts = engine.process_entry(entry)
             for alert in alerts:
                 print(
-                    f"[LIVE ALERT] {alert.timestamp_str} | IP: {alert.ip:<15} | "
-                    f"{alert.alert_type:<15} | {alert.detail}"
+                    f"[LIVE ALERT] {alert.timestamp_str} | IP: {alert.ip:<15} | {alert.alert_type:<15} | {alert.detail}"
                 )
     except KeyboardInterrupt:
         print("\n[*] Pemantauan dihentikan.")
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(
-        description="Real-Time Log & Anomaly Detector CLI berbasis DSA"
-    )
+    parser = argparse.ArgumentParser(description="Real-Time Log & Anomaly Detector CLI berbasis DSA")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     # Subcommand: scan

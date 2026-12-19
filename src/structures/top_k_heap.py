@@ -1,5 +1,4 @@
 import heapq
-from typing import Dict, List, Tuple
 
 
 class TopKTracker:
@@ -13,16 +12,16 @@ class TopKTracker:
 
     def __init__(self, k: int = 5) -> None:
         self.k = k
-        self.counts: Dict[str, int] = {}
+        self.counts: dict[str, int] = {}
 
     def record(self, key: str) -> None:
         self.counts[key] = self.counts.get(key, 0) + 1
 
-    def get_top_k(self) -> List[Tuple[str, int]]:
+    def get_top_k(self) -> list[tuple[str, int]]:
         if self.k <= 0:
             return []
 
-        min_heap: List[Tuple[int, str]] = []
+        min_heap: list[tuple[int, str]] = []
         for key, count in self.counts.items():
             if len(min_heap) < self.k:
                 heapq.heappush(min_heap, (count, key))

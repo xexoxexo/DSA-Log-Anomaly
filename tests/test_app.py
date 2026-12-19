@@ -7,9 +7,7 @@ from src.parser import parse_line, stream_log_file
 
 
 def test_parse_line_valid_and_invalid():
-    valid_line = (
-        '192.168.1.10 - - [19/Dec/2026:10:00:01 +0700] "GET /.env HTTP/1.1" 404 512'
-    )
+    valid_line = '192.168.1.10 - - [19/Dec/2026:10:00:01 +0700] "GET /.env HTTP/1.1" 404 512'
     entry = parse_line(valid_line)
     assert entry is not None
     assert entry.ip == "192.168.1.10"

@@ -1,10 +1,7 @@
-from typing import Dict, Optional
-
-
 class TrieNode:
     def __init__(self) -> None:
-        self.children: Dict[str, "TrieNode"] = {}
-        self.category: Optional[str] = None
+        self.children: dict[str, TrieNode] = {}
+        self.category: str | None = None
 
 
 class SignatureTrie:
@@ -27,7 +24,7 @@ class SignatureTrie:
             node = node.children[char]
         node.category = category
 
-    def match_prefix(self, url_path: str) -> Optional[str]:
+    def match_prefix(self, url_path: str) -> str | None:
         node = self.root
         for char in url_path:
             if char not in node.children:

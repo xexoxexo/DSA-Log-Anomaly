@@ -16,10 +16,7 @@ def run_benchmark(num_patterns: int = 5000, num_queries: int = 100000) -> None:
         naive_list.append(rand_prefix)
 
     # Buat 100.000 URL uji
-    queries = [
-        "/" + "".join(random.choices(string.ascii_lowercase, k=15))
-        for _ in range(num_queries)
-    ]
+    queries = ["/" + "".join(random.choices(string.ascii_lowercase, k=15)) for _ in range(num_queries)]
 
     # 1. Uji Pendekatan Naif (List Linear Scan)
     start_naive = time.perf_counter()
