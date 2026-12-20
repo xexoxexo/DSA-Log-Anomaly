@@ -10,11 +10,24 @@ def run_scan(args: argparse.Namespace) -> None:
     tracemalloc.start()
     start_time = time.perf_counter()
 
+    response_callback = None
+    if getattr(args, "response_log", None):
+
+        def response_callback(incident, actions):
+            with open(args.response_log, "a", encoding="utf-8") as response_file:
+                response_file.write(
+                    f"{incident.last_seen}|{incident.ip}|{incident.severity}|{','.join(actions)}|{incident.detail}\n"
+                )
+
     engine = AnomalyEngine(
         signature_file=args.signatures,
         window_seconds=args.window,
         threshold=args.threshold,
         top_k=args.top,
+        history_db=getattr(args, "history_db", None),
+        correlation_window=getattr(args, "correlation_window", 300),
+        correlation_threshold=getattr(args, "correlation_threshold", 2),
+        response_callback=response_callback,
     )
 
     shown_alerts = 0
@@ -50,15 +63,38 @@ def run_scan(args: argparse.Namespace) -> None:
     else:
         for idx, (ip, count) in enumerate(top_ips, start=1):
             print(f"  {idx}. {ip:<16} ({count:,} alerts)")
+    print("-" * 52)
+    print(f"Korelasi Serangan      : {len(engine.correlated_incidents):,} insiden")
+    print(
+        f"Akurasi Deteksi        : {engine.metrics.accuracy:.2%} (tanpa ground truth)"
+        if engine.metrics.total == 0
+        else f"{engine.metrics.accuracy:.2%}"
+    )
+    print(f"Penyimpanan Historis   : {getattr(args, 'history_db', None) or 'Tidak aktif'}")
+    print(f"Respons Otomasi        : {len(engine.automation.actions) if engine.automation else 0:,} aksi")
     print("=" * 52)
+    engine.close()
 
 
 def run_watch(args: argparse.Namespace) -> None:
+    response_callback = None
+    if getattr(args, "response_log", None):
+
+        def response_callback(incident, actions):
+            with open(args.response_log, "a", encoding="utf-8") as response_file:
+                response_file.write(
+                    f"{incident.last_seen}|{incident.ip}|{incident.severity}|{','.join(actions)}|{incident.detail}\n"
+                )
+
     engine = AnomalyEngine(
         signature_file=args.signatures,
         window_seconds=args.window,
         threshold=args.threshold,
         top_k=args.top,
+        history_db=getattr(args, "history_db", None),
+        correlation_window=getattr(args, "correlation_window", 300),
+        correlation_threshold=getattr(args, "correlation_threshold", 2),
+        response_callback=response_callback,
     )
     print(f"[*] Memantau {args.file} secara real-time... (Tekan Ctrl+C untuk berhenti)\n")
     try:
@@ -70,6 +106,8 @@ def run_watch(args: argparse.Namespace) -> None:
                 )
     except KeyboardInterrupt:
         print("\n[*] Pemantauan dihentikan.")
+    finally:
+        engine.close()
 
 
 def main() -> None:
@@ -84,6 +122,10 @@ def main() -> None:
     scan_parser.add_argument("--threshold", type=int, default=15, help="Batas error per window")
     scan_parser.add_argument("--top", type=int, default=5, help="Jumlah Top-K IP yang ditampilkan")
     scan_parser.add_argument("--max-print", type=int, default=20, help="Maksimal alert dicetak ke layar")
+    scan_parser.add_argument("--correlation-window", type=int, default=300, help="Jendela korelasi serangan (detik)")
+    scan_parser.add_argument("--correlation-threshold", type=int, default=2, help="Jumlah sinyal minimum per insiden")
+    scan_parser.add_argument("--history-db", help="Simpan alert dan insiden ke database SQLite")
+    scan_parser.add_argument("--response-log", help="Catat respons otomasi ke file log")
     scan_parser.set_defaults(func=run_scan)
 
     # Subcommand: watch
@@ -93,6 +135,10 @@ def main() -> None:
     watch_parser.add_argument("--window", type=int, default=60, help="Durasi sliding window (detik)")
     watch_parser.add_argument("--threshold", type=int, default=15, help="Batas error per window")
     watch_parser.add_argument("--top", type=int, default=5, help="Jumlah Top-K IP")
+    watch_parser.add_argument("--correlation-window", type=int, default=300, help="Jendela korelasi serangan (detik)")
+    watch_parser.add_argument("--correlation-threshold", type=int, default=2, help="Jumlah sinyal minimum per insiden")
+    watch_parser.add_argument("--history-db", help="Simpan alert dan insiden ke database SQLite")
+    watch_parser.add_argument("--response-log", help="Catat respons otomasi ke file log")
     watch_parser.set_defaults(func=run_watch)
 
     args = parser.parse_args()

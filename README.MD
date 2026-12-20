@@ -142,6 +142,22 @@ Pantau file *log* yang sedang aktif ditulis oleh web server (mirip perilaku `tai
 log-detector watch --file /var/log/nginx/access.log --window 60 --threshold 15
 ```
 
+### 5. Korelasi Serangan, Historis, dan Respons Otomasi
+Aktifkan korelasi lintas alert, penyimpanan SQLite, dan pencatatan aksi respons:
+```bash
+log-detector scan \
+  --file data/sample_access.log \
+  --correlation-window 300 \
+  --correlation-threshold 2 \
+  --history-db data/incidents.sqlite \
+  --response-log data/automation-actions.log
+```
+
+- **Korelasi serangan** mengelompokkan alert dari IP yang sama dalam satu jendela waktu dan menghasilkan severity, confidence, serta ID insiden.
+- **Akurasi deteksi** dapat dihitung melalui `ground_truth` pada `AnomalyEngine`; metriknya mencakup accuracy, precision, recall, dan F1.
+- **Historis** SQLite menyimpan tabel `alerts`, `incidents`, dan `detection_metrics`.
+- **Respons otomasi** hanya mencatat aksi melalui callback atau `--response-log` secara default. Eksekusi firewall/teknologi pembatasan eksternal harus disuplai sebagai callback eksplisit.
+
 ---
 
 ## 🧪 Pengujian & Kualitas Kode
